@@ -228,4 +228,3 @@ def configure_settings(settings: Settings) -> None:
         raise RuntimeError("Identity configuration must precede initialization")
     settings.validate_auth_runtime()
     _configured_settings = settings.model_copy(deep=True)
-

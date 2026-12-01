@@ -75,9 +75,7 @@ def test_rejects_invalid_provider_response(responses: list[object]) -> None:
 @pytest.mark.parametrize("code", ["", "x" * 4097])
 def test_rejects_invalid_code_before_network(code: str) -> None:
     with (
-        patch(
-            "fastapi_identity.social.apple_transport.request_json"
-        ) as request,
+        patch("fastapi_identity.social.apple_transport.request_json") as request,
         pytest.raises(InvalidAppleIdentity),
     ):
         exchange(code)
