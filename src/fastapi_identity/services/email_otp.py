@@ -1,0 +1,146 @@
+"""Existing-account email OTP login; provider proof precedes session issuance."""
+
+import hmac
+import uuid
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from fastapi_identity.core.config import get_settings
+from fastapi_identity.email_payload import get_email_payload_cipher
+from fastapi_identity.features import require_email_otp
+from fastapi_identity.models.email_otp import EmailOTPChallenge
+from fastapi_identity.otp_repository import EmailOTPRepository
+from fastapi_identity.otp_security import (
+    OTP_COOLDOWN,
+    OTP_MAX_ATTEMPTS,
+    OTP_MAX_SENDS,
+    OTP_TTL,
+    OTP_WINDOW,
+    generate_code,
+    otp_mac,
+)
+from fastapi_identity.repository import IdentityRepository
+from fastapi_identity.services.registration import normalize_email
+from fastapi_identity.services.sessions import (
+    SessionResult,
+    SessionService,
+)
+from fastapi_identity.tokens import utcnow
+
+
+class InvalidEmailOTP(Exception):
+    """Invalid, expired, exhausted or superseded challenge."""
+
+
+def code_mac(challenge_id: uuid.UUID, email: str, auth_version: int, code: str) -> str:
+    key = get_settings().email_otp_hmac_key
+    if key is None:
+        raise RuntimeError("EMAIL_OTP_HMAC_KEY is not configured")
+    return otp_mac(
+        key.get_secret_value(), "email", challenge_id, email, auth_version, code
+    )
+
+
+class EmailOTPService:
+    @staticmethod
+    async def request(session: AsyncSession, *, email: str) -> uuid.UUID:
+        """Always return an opaque ID; queue mail only for eligible accounts."""
+        require_email_otp()
+        challenge_id = uuid.uuid4()
+        try:
+            normalized = normalize_email(email)
+        except ValueError:
+            return challenge_id
+
+        async with session.begin():
+            user = await IdentityRepository.get_user_by_email_for_update(
+                session, normalized
+            )
+            if user is None or not user.is_active or not user.is_email_verified:
+                return challenge_id
+            now = utcnow()
+            if await EmailOTPRepository.recent_count(
+                session, user.id, now - OTP_COOLDOWN
+            ):
+                return challenge_id
+            if (
+                await EmailOTPRepository.recent_count(
+                    session, user.id, now - OTP_WINDOW
+                )
+                >= OTP_MAX_SENDS
+            ):
+                return challenge_id
+
+            code = generate_code()
+            expiry = now + OTP_TTL
+            await EmailOTPRepository.supersede(session, user.id, now)
+            session.add(
+                EmailOTPChallenge(
+                    uuid=challenge_id,
+                    user_id=user.id,
+                    auth_version=user.auth_version,
+                    code_mac=code_mac(
+                        challenge_id, normalized, user.auth_version, code
+                    ),
+                    attempts=0,
+                    expires_at=expiry,
+                    created_at=now,
+                )
+            )
+            payload = get_email_payload_cipher().encrypt_token(
+                f"{code}:{int(expiry.timestamp())}"
+            )
+            await IdentityRepository.create_email_outbox(
+                session,
+                user_id=user.id,
+                recipient_email=normalized,
+                template="login_email_otp",
+                encrypted_payload=payload,
+            )
+        return challenge_id
+
+    @staticmethod
+    async def verify(
+        session: AsyncSession, *, email: str, challenge_id: uuid.UUID, code: str
+    ) -> SessionResult:
+        require_email_otp()
+        try:
+            normalized = normalize_email(email)
+        except ValueError as exc:
+            raise InvalidEmailOTP() from exc
+
+        result: SessionResult | None = None
+        async with session.begin():
+            user = await IdentityRepository.get_user_by_email_for_update(
+                session, normalized
+            )
+            if user is not None and user.is_active and user.is_email_verified:
+                challenge = await EmailOTPRepository.get_challenge(
+                    session, user.id, challenge_id
+                )
+                now = utcnow()
+                if (
+                    challenge is not None
+                    and challenge.consumed_at is None
+                    and challenge.expires_at > now
+                    and challenge.attempts < OTP_MAX_ATTEMPTS
+                    and challenge.auth_version == user.auth_version
+                ):
+                    challenge.attempts += 1
+                    if (
+                        len(code) == 6
+                        and code.isascii()
+                        and code.isdecimal()
+                        and hmac.compare_digest(
+                            challenge.code_mac,
+                            code_mac(challenge_id, normalized, user.auth_version, code),
+                        )
+                    ):
+                        challenge.consumed_at = now
+                        result = await SessionService.issue_for_authenticated_user(
+                            session, user=user, client_type="browser"
+                        )
+        # A failed guess must commit its attempt count, not roll back.
+        if result is None:
+            raise InvalidEmailOTP()
+        return result
