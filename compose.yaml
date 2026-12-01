@@ -1,0 +1,47 @@
+# Local development only. Never use these database credentials in production.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: identity
+      POSTGRES_USER: identity
+      POSTGRES_PASSWORD: local_only
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - identity-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "identity", "-d", "identity"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+  migrate:
+    build: .
+    profiles: ["tools"]
+    environment:
+      DATABASE_URL: postgresql+asyncpg://identity:local_only@postgres/identity
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["identity-migrate", "upgrade", "head"]
+  email-worker:
+    build: .
+    profiles: ["workers"]
+    environment:
+      DATABASE_URL: postgresql+asyncpg://identity:local_only@postgres/identity
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      EMAIL_OUTBOX_KEY: ${EMAIL_OUTBOX_KEY:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    command: ["identity-email-worker", "--loop"]
+volumes:
+  identity-db:
