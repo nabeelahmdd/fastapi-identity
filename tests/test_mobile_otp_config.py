@@ -2,9 +2,9 @@
 
 import pytest
 
+from fastapi_identity.account_policy import normalize_mobile
 from fastapi_identity.core.config import get_settings
 from fastapi_identity.main import create_app
-from fastapi_identity.account_policy import normalize_mobile
 
 
 @pytest.mark.parametrize(

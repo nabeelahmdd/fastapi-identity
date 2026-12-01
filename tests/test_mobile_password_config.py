@@ -6,8 +6,8 @@ from unittest.mock import AsyncMock
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from fastapi_identity.main import create_app
 from fastapi_identity.features import AuthFeatureDisabled
+from fastapi_identity.main import create_app
 from fastapi_identity.services.login import LoginService
 
 

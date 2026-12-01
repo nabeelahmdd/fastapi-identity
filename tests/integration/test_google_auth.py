@@ -18,10 +18,10 @@ from sqlalchemy.ext.asyncio import (
 )
 from sqlalchemy.pool import NullPool
 
+from fastapi_identity.api.v1.dependencies import require_access_claims
 from fastapi_identity.core.config import get_settings
 from fastapi_identity.core.database import get_db_session
 from fastapi_identity.main import create_app
-from fastapi_identity.api.v1.dependencies import require_access_claims
 from fastapi_identity.models.social import SocialIdentity
 from fastapi_identity.models.user import User
 from fastapi_identity.passwords import hash_password_async

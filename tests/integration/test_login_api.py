@@ -16,8 +16,8 @@ from sqlalchemy.pool import NullPool
 
 from fastapi_identity.core.config import get_settings
 from fastapi_identity.core.database import get_db_session
-from fastapi_identity.main import app
 from fastapi_identity.email_payload import get_email_payload_cipher
+from fastapi_identity.main import app
 from fastapi_identity.models.auth_session import AuthSession
 from fastapi_identity.models.email_outbox import EmailOutbox
 from fastapi_identity.models.refresh_credential import (

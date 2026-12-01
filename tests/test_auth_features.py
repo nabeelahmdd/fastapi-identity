@@ -8,10 +8,10 @@ from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from fastapi_identity.core.config import AuthFeatures, get_settings
-from fastapi_identity.main import create_app
 from fastapi_identity.api.v1.routes import build_identity_router
+from fastapi_identity.core.config import AuthFeatures, get_settings
 from fastapi_identity.features import AuthFeatureDisabled
+from fastapi_identity.main import create_app
 from fastapi_identity.services.login import LoginService
 from fastapi_identity.services.registration import RegistrationService
 

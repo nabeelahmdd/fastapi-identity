@@ -6,8 +6,8 @@ from typing import Any
 
 import pytest
 
-from fastapi_identity.core.config import get_settings
 from fastapi_identity import email_sender
+from fastapi_identity.core.config import get_settings
 
 
 def test_mailpit_sender_uses_configured_settings(

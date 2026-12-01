@@ -21,11 +21,12 @@ def main() -> None:
         if mode == "password":
             assert "/api/v1/auth/login" in routes
             assert "/api/v1/auth/register" in routes
-            assert "/api/v1/auth/signup/email/request" not in routes
+            assert "/api/v1/auth/email-otp/register/request" not in routes
         else:
             assert "/api/v1/auth/login" not in routes
             assert "/api/v1/auth/register" not in routes
-            assert any("signup" in path for path in routes)
+            assert "/api/v1/auth/email-otp/register/request" in routes
+            assert "/api/v1/auth/email-otp/register/verify" in routes
             assert "/api/v1/auth/email-otp/request" in routes
 
 
