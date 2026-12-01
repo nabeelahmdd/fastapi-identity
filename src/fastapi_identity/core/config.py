@@ -213,6 +213,19 @@ class Settings(BaseSettings):
             raise ValueError("Google redirect URI must be an exact trusted URL")
 
 
+_configured_settings: Settings | None = None
+
+
 @lru_cache
 def get_settings() -> Settings:
-    return Settings()
+    return _configured_settings if _configured_settings is not None else Settings()
+
+
+def configure_settings(settings: Settings) -> None:
+    """Configure once, before any engine, route or signing key is initialized."""
+    global _configured_settings
+    if _configured_settings is not None or get_settings.cache_info().currsize:
+        raise RuntimeError("Identity configuration must precede initialization")
+    settings.validate_auth_runtime()
+    _configured_settings = settings.model_copy(deep=True)
+

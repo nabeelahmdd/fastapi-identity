@@ -22,9 +22,24 @@ def get_engine() -> AsyncEngine:
     )
 
 
+_configured_factory: async_sessionmaker[AsyncSession] | None = None
+
+
+def configure_session_factory(factory: async_sessionmaker[AsyncSession]) -> None:
+    """Use a host-owned factory, before initializing Identity."""
+    global _configured_factory
+    if _configured_factory is not None or get_session_factory.cache_info().currsize:
+        raise RuntimeError("Identity session factory already initialized")
+    if get_engine.cache_info().currsize:
+        raise RuntimeError("Identity engine already initialized")
+    _configured_factory = factory
+
+
 @lru_cache
 def get_session_factory() -> async_sessionmaker[AsyncSession]:
     """Return the factory used to create independent sessions."""
+    if _configured_factory is not None:
+        return _configured_factory
     return async_sessionmaker(
         bind=get_engine(),
         expire_on_commit=False,

@@ -21,6 +21,8 @@ dependencies = [
 [project.scripts]
 identity-email-worker = "fastapi_identity.services.email_dispatcher:main"
 identity-migrate = "fastapi_identity.migrate:main"
+identity-signup-worker = "fastapi_identity.worker:signup"
+identity-sms-worker = "fastapi_identity.worker:sms"
 
 [dependency-groups]
 dev = [
@@ -51,6 +53,7 @@ testpaths = ["tests"]
 addopts = "-ra"
 
 [tool.mypy]
+exclude = ["src/fastapi_identity/migrations/"]
 python_version = "3.12"
 strict = true
 plugins = ["pydantic.mypy"]
