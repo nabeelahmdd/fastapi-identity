@@ -5,13 +5,13 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from fastapi_identity.core.config import get_settings
-from fastapi_identity.core.database import get_db_session
 from fastapi_identity.api.v1.rate_limit import limit_public_auth
 from fastapi_identity.api.v1.schemas.login import (
     LoginResponse,
     MobileLoginRequest,
 )
+from fastapi_identity.core.config import get_settings
+from fastapi_identity.core.database import get_db_session
 from fastapi_identity.services.login import (
     AccountDisabled,
     InvalidCredentials,

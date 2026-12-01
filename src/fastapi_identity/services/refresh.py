@@ -6,8 +6,8 @@ from dataclasses import dataclass
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from fastapi_identity.core.config import get_settings
 from fastapi_identity.account_policy import has_verified_identity
+from fastapi_identity.core.config import get_settings
 from fastapi_identity.repository import IdentityRepository
 from fastapi_identity.tokens import (
     digest_secret,

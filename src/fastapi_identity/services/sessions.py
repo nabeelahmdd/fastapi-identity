@@ -7,8 +7,8 @@ from typing import Literal
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from fastapi_identity.core.config import get_settings
 from fastapi_identity.account_policy import has_verified_mobile
+from fastapi_identity.core.config import get_settings
 from fastapi_identity.models.user import User
 from fastapi_identity.repository import IdentityRepository
 from fastapi_identity.tokens import (

@@ -2,8 +2,8 @@
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from fastapi_identity.core.config import get_settings
 from fastapi_identity.account_policy import has_verified_mobile
+from fastapi_identity.core.config import get_settings
 from fastapi_identity.features import require_password_auth
 from fastapi_identity.models.user import User
 from fastapi_identity.passwords import (

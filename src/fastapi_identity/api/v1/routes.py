@@ -5,8 +5,6 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from fastapi_identity.core.config import AuthFeatures, get_settings
-from fastapi_identity.core.database import get_db_session
 from fastapi_identity.api.v1.dependencies import AuthClaims
 from fastapi_identity.api.v1.google_routes import router as google_router
 from fastapi_identity.api.v1.mobile_otp_routes import (
@@ -51,6 +49,8 @@ from fastapi_identity.api.v1.signup_otp_routes import (
     email_signup_router,
     mobile_signup_router,
 )
+from fastapi_identity.core.config import AuthFeatures, get_settings
+from fastapi_identity.core.database import get_db_session
 from fastapi_identity.services import (
     AccountDisabled,
     EmailAlreadyRegistered,

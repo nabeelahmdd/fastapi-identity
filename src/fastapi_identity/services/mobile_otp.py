@@ -6,11 +6,11 @@ import uuid
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from fastapi_identity.core.config import get_settings
 from fastapi_identity.account_policy import (
     has_verified_mobile,
     normalize_mobile,
 )
+from fastapi_identity.core.config import get_settings
 from fastapi_identity.email_payload import EmailPayloadCipher
 from fastapi_identity.features import require_mobile_otp
 from fastapi_identity.models.mobile_otp import MobileOTPChallenge

@@ -9,8 +9,8 @@ from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from fastapi_identity.core.config import get_settings
 from fastapi_identity.account_policy import normalize_mobile
+from fastapi_identity.core.config import get_settings
 from fastapi_identity.email_payload import (
     EmailPayloadCipher,
     get_email_payload_cipher,

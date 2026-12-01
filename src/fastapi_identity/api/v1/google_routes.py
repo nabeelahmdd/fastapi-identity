@@ -6,11 +6,11 @@ from fastapi import APIRouter, Cookie, Depends, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from fastapi_identity.core.config import get_settings
-from fastapi_identity.core.database import get_db_session
 from fastapi_identity.api.v1.dependencies import AuthClaims
 from fastapi_identity.api.v1.rate_limit import limit_public_auth
 from fastapi_identity.api.v1.schemas.login import LoginResponse
+from fastapi_identity.core.config import get_settings
+from fastapi_identity.core.database import get_db_session
 from fastapi_identity.services.authentication import (
     AuthenticationRejected,
 )
